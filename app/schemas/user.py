@@ -14,6 +14,7 @@ class UserRead(BaseModel):
     email: EmailStr
     full_name: str
     is_active: bool
+    role: str
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
