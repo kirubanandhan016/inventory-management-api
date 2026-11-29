@@ -49,7 +49,7 @@ def update_category(
     category_id: int,
     data: CategoryUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin', 'staff')),
 ) -> Category:
     category = db.get(Category, category_id)
     if category is None:
@@ -70,7 +70,7 @@ def update_category(
 def delete_category(
     category_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin')),
 ) -> Response:
     category = db.get(Category, category_id)
     if category is None:
