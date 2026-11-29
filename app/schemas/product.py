@@ -12,6 +12,11 @@ class ProductCreate(BaseModel):
     quantity: int = Field(default=0, ge=0)
     category_id: int | None = Field(default=None, gt=0)
 
+    @field_validator("sku", "name", mode="before")
+    @classmethod
+    def strip_required_text(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
 
 class ProductUpdate(BaseModel):
     sku: str | None = Field(default=None, min_length=1, max_length=64)
