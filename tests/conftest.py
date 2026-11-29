@@ -13,6 +13,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.database.session import Base, get_db
+from app.models.user import User
 from app.main import app
 
 
@@ -30,6 +31,7 @@ def client():
             poolclass=StaticPool,
         )
     testing_session = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    app.state.testing_session_factory = testing_session
     Base.metadata.create_all(bind=engine)
 
     def override_get_db():
@@ -58,9 +60,33 @@ def auth_headers(client):
         },
     )
     assert response.status_code == 201
+    with app.state.testing_session_factory() as db:
+        user = db.get(User, response.json()["id"])
+        user.role = "staff"
+        db.commit()
+
     login = client.post(
         "/auth/login",
         data={"username": "owner@example.com", "password": "strong-password"},
+    )
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+@pytest.fixture
+def customer_headers(client):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "customer@example.com",
+            "full_name": "Inventory Customer",
+            "password": "strong-password",
+        },
+    )
+    assert response.status_code == 201
+    login = client.post(
+        "/auth/login",
+        data={"username": "customer@example.com", "password": "strong-password"},
     )
     assert login.status_code == 200
     return {"Authorization": f"Bearer {login.json()['access_token']}"}
