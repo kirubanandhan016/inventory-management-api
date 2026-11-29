@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api_dependencies import get_current_user
+from app.api_dependencies import require_roles
 from app.database.session import get_db
 from app.models.product import Product
 from app.models.user import User
@@ -25,7 +25,7 @@ def read_products(
 def create_product(
     data: ProductCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin', 'staff')),
 ) -> Product:
     return product_service.create_product(db, data)
 
@@ -43,7 +43,7 @@ def update_product(
     product_id: int,
     data: ProductUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin', 'staff')),
 ) -> Product:
     return product_service.update_product(db, product_id, data)
 
@@ -52,7 +52,7 @@ def update_product(
 def delete_product(
     product_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin')),
 ) -> Response:
     product_service.delete_product(db, product_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

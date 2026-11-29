@@ -1,4 +1,4 @@
-def test_product_create_list_update_delete(client, auth_headers):
+def test_product_create_list_update_delete(client, auth_headers, admin_headers):
     payload = {
         "sku": "WIDGET-1",
         "name": "Widget",
@@ -19,7 +19,7 @@ def test_product_create_list_update_delete(client, auth_headers):
     assert updated.status_code == 200
     assert updated.json()["price"] == "3.00"
 
-    deleted = client.delete(f"/products/{product_id}", headers=auth_headers)
+    deleted = client.delete(f"/products/{product_id}", headers=admin_headers)
     assert deleted.status_code == 204
     assert client.get(f"/products/{product_id}").status_code == 404
 

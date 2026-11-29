@@ -28,6 +28,16 @@ InventoryX demonstrates backend workflows for product and category management, s
 - Interactive OpenAPI documentation
 - Pytest API tests using isolated SQLite locally and PostgreSQL in GitHub Actions
 
+## Role-based authorization
+
+| Role | Permissions |
+|---|---|
+| `customer` | Register, browse products/categories, place orders, and access only their own orders |
+| `staff` | Customer permissions plus create/update products and categories, adjust stock, and view inventory transactions; cannot delete catalog records |
+| `admin` | All staff permissions plus delete products and categories; reserved for trusted account provisioning |
+
+Public registration does not accept a role field and always creates a `customer`. Assign `staff` or `admin` only through a trusted administrative database/provisioning process. The database constrains roles to the supported values. Never promote an account based on client-supplied request data.
+
 ## Technology stack
 
 Python 3.10+ · FastAPI · SQLAlchemy · Alembic · SQLite · PostgreSQL (psycopg) · python-jose · Pytest

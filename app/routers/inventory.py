@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api_dependencies import get_current_user
+from app.api_dependencies import require_roles
 from app.database.session import get_db
 from app.models.inventory_transaction import InventoryTransaction
 from app.models.user import User
@@ -45,7 +45,7 @@ def adjust_product_inventory(
     product_id: int,
     data: InventoryAdjustment,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles('admin', 'staff')),
 ) -> InventoryTransaction:
     return adjust_inventory(
         db, product_id, user.id, data.change, data.reason, data.note
@@ -58,7 +58,7 @@ def read_inventory_transactions(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=200),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin', 'staff')),
 ) -> list[InventoryTransaction]:
     query = select(InventoryTransaction).order_by(InventoryTransaction.id.desc())
     if product_id is not None:
