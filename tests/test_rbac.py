@@ -64,3 +64,28 @@ def test_staff_can_manage_catalog_and_inventory(client, auth_headers):
     transactions = client.get("/inventory/transactions", headers=auth_headers)
     assert transactions.status_code == 200
     assert len(transactions.json()) == 1
+
+    delete_product = client.delete(
+        f"/products/{product.json()['id']}", headers=auth_headers
+    )
+    assert delete_product.status_code == 403
+
+
+def test_admin_can_delete_catalog_entries(client, admin_headers):
+    product = client.post(
+        "/products",
+        json={"sku": "ADMIN-1", "name": "Admin item", "price": "4.00", "quantity": 1},
+        headers=admin_headers,
+    )
+    assert product.status_code == 201
+    category = client.post(
+        "/categories", json={"name": "Admin category"}, headers=admin_headers
+    )
+    assert category.status_code == 201
+
+    assert client.delete(
+        f"/products/{product.json()['id']}", headers=admin_headers
+    ).status_code == 204
+    assert client.delete(
+        f"/categories/{category.json()['id']}", headers=admin_headers
+    ).status_code == 204
