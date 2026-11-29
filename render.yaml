@@ -9,8 +9,17 @@ services:
     autoDeploy: true
     envVars:
       - key: DATABASE_URL
-        value: sqlite:///./inventoryx.db
+        fromDatabase:
+          name: inventoryx-db
+          property: connectionString
       - key: SECRET_KEY
         generateValue: true
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"
+
+databases:
+  - name: inventoryx-db
+    databaseName: inventoryx
+    user: inventoryx
+    plan: free
+    region: singapore
