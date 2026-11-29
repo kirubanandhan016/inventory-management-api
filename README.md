@@ -4,6 +4,15 @@
 
 Inventory and order management REST API built with Python and FastAPI.
 
+## Live demo
+
+- **Base URL:** https://inventoryx-api-zzck.onrender.com
+- **Swagger UI:** https://inventoryx-api-zzck.onrender.com/docs
+- **Health check:** https://inventoryx-api-zzck.onrender.com/health
+
+The service is deployed on Render's free web-service plan. The demo currently uses SQLite on the service filesystem, which is ephemeral and can be reset during restarts or redeployments. Do not use this deployment for important, personal, or production data. A persistent PostgreSQL database is the recommended next step for production-style hosting.
+
+
 InventoryX demonstrates backend workflows for product and category management, stock adjustments, order placement and cancellation, and inventory transaction history.
 
 ## Features
