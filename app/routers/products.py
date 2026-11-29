@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api_dependencies import get_current_user, require_roles
+from app.api_dependencies import require_roles
 from app.database.session import get_db
 from app.models.product import Product
 from app.models.user import User
