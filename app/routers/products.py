@@ -43,7 +43,7 @@ def update_product(
     product_id: int,
     data: ProductUpdate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin', 'staff')),
 ) -> Product:
     return product_service.update_product(db, product_id, data)
 
@@ -52,7 +52,7 @@ def update_product(
 def delete_product(
     product_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin')),
 ) -> Response:
     product_service.delete_product(db, product_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
