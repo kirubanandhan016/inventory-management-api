@@ -1,8 +1,3 @@
-from app.api_dependencies import get_current_user
-from app.main import app
-from app.models.user import User
-
-
 def test_public_registration_cannot_assign_privileged_role(client):
     response = client.post(
         "/auth/register",
