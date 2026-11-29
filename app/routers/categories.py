@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api_dependencies import get_current_user
+from app.api_dependencies import get_current_user, require_roles
 from app.database.session import get_db
 from app.models.category import Category
 from app.models.user import User
@@ -21,7 +21,7 @@ def read_categories(db: Session = Depends(get_db)) -> list[Category]:
 def create_category(
     data: CategoryCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles('admin', 'staff')),
 ) -> Category:
     category = Category(name=data.name.strip())
     if not category.name:
