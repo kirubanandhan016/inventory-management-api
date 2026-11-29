@@ -90,3 +90,26 @@ def customer_headers(client):
     )
     assert login.status_code == 200
     return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+@pytest.fixture
+def admin_headers(client):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "admin@example.com",
+            "full_name": "Inventory Admin",
+            "password": "strong-password",
+        },
+    )
+    assert response.status_code == 201
+    with app.state.testing_session_factory() as db:
+        user = db.get(User, response.json()["id"])
+        user.role = "admin"
+        db.commit()
+    login = client.post(
+        "/auth/login",
+        data={"username": "admin@example.com", "password": "strong-password"},
+    )
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
