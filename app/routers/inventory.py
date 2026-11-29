@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api_dependencies import get_current_user, require_roles
+from app.api_dependencies import require_roles
 from app.database.session import get_db
 from app.models.inventory_transaction import InventoryTransaction
 from app.models.user import User
