@@ -1,6 +1,6 @@
 # InventoryX API
 
-[![InventoryX tests](https://github.com/kirubanandhan016/inventoryx-fastapi/actions/workflows/tests.yml/badge.svg)](https://github.com/kirubanandhan016/inventoryx-fastapi/actions/workflows/tests.yml)
+[![InventoryX tests](https://github.com/kirubanandhan016/inventory-management-api/actions/workflows/tests.yml/badge.svg)](https://github.com/kirubanandhan016/inventory-management-api/actions/workflows/tests.yml)
 
 Inventory and order management REST API built with Python and FastAPI.
 
@@ -75,8 +75,8 @@ Routers handle HTTP concerns, services coordinate business rules, repositories e
 Create and activate a virtual environment, then install dependencies:
 
 ```bash
-git clone https://github.com/kirubanandhan016/inventoryx-fastapi.git
-cd inventoryx-fastapi
+git clone https://github.com/kirubanandhan016/inventory-management-api.git
+cd inventory-management-api
 python -m venv .venv
 ```
 
