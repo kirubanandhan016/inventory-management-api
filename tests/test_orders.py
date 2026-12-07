@@ -69,6 +69,34 @@ def test_duplicate_order_lines_are_aggregated_before_stock_deduction(client, aut
     assert client.get(f"/products/{product['id']}").json()["quantity"] == 2
 
 
+
+def test_multi_product_order_uses_stable_product_order(client, auth_headers):
+    first = client.post(
+        "/products",
+        json={"sku": "ORDER-SORT-A", "name": "First item", "price": "2.00", "quantity": 5},
+        headers=auth_headers,
+    ).json()
+    second = client.post(
+        "/products",
+        json={"sku": "ORDER-SORT-B", "name": "Second item", "price": "3.00", "quantity": 5},
+        headers=auth_headers,
+    ).json()
+
+    response = client.post(
+        "/orders",
+        json={"items": [
+            {"product_id": second["id"], "quantity": 1},
+            {"product_id": first["id"], "quantity": 1},
+        ]},
+        headers=auth_headers,
+    )
+
+    assert response.status_code == 201
+    assert [item["product_id"] for item in response.json()["items"]] == sorted(
+        [first["id"], second["id"]]
+    )
+
+
 def test_order_is_not_visible_to_a_different_account(client, auth_headers):
     product = client.post(
         "/products",
