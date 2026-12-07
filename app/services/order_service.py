@@ -19,8 +19,10 @@ def create_order(db: Session, user_id: int, data: OrderCreate) -> Order:
     for item in data.items:
         quantities[item.product_id] += item.quantity
 
+    # Acquire product row locks in a stable order to reduce deadlock risk.
+    ordered_quantities = sorted(quantities.items())
     products: dict[int, Product] = {}
-    for product_id, quantity in quantities.items():
+    for product_id, quantity in ordered_quantities:
         product = db.scalar(
             select(Product).where(Product.id == product_id).with_for_update()
         )
@@ -36,12 +38,12 @@ def create_order(db: Session, user_id: int, data: OrderCreate) -> Order:
         products[product_id] = product
 
     total = sum(
-        (products[product_id].price * quantity for product_id, quantity in quantities.items()),
+        (products[product_id].price * quantity for product_id, quantity in ordered_quantities),
         start=Decimal("0.00"),
     )
     order = Order(user_id=user_id, total=total, status="placed")
     db.add(order)
-    for product_id, quantity in quantities.items():
+    for product_id, quantity in ordered_quantities:
         product = products[product_id]
         product.quantity -= quantity
         order.items.append(
@@ -84,7 +86,8 @@ def cancel_order(db: Session, order_id: int, user_id: int) -> Order:
     if order.status == "cancelled":
         raise HTTPException(status_code=409, detail="Order is already cancelled")
 
-    for item in order.items:
+    # Use the same stable lock order when restoring stock during cancellation.
+    for item in sorted(order.items, key=lambda order_item: order_item.product_id):
         product = db.scalar(
             select(Product).where(Product.id == item.product_id).with_for_update()
         )
